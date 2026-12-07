@@ -277,6 +277,16 @@ echo_run as_root "$compose_cmd" build
 
 if [ $last_stage = 'build' ]; then exit 0; fi
 
+# Prepare data needed by opted-in Compose add-ons before stopping the instance.
+prepare_scripts=$(get_env_var '_UPDATE_AND_RUN_EXTRA_PREPARE_SCRIPTS')
+IFS=',:' read -ra prepare_scripts <<< "$prepare_scripts"
+for prepare_script in "${prepare_scripts[@]}"; do
+  if [[ ! -f "$prepare_script" || ! -x "$prepare_script" ]]; then
+    err "Compose add-on preparation script is not executable: $prepare_script"
+  fi
+  echo_run as_root env "SALTBOX_PREPARE_NO_PULL=$((1-image_pull_flag))" "$prepare_script"
+done
+
 if [ $drop_data_state = 1 ]; then
   if [ $force_flag = 1 ]; then
       REPLY='y'
