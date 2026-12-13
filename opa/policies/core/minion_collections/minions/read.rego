@@ -53,3 +53,10 @@ is_action_read if {
     input.action.name == "read"
     count(input.resource.path) == 2
 }
+
+is_action_read if {
+    utils.base.is_minions_resource
+    input.action.name == "read"
+    count(input.resource.path) == 3
+    input.resource.path[2] == "activity-periods"
+}
