@@ -1,0 +1,23 @@
+# Opt-in configuration management for the built-in controller.
+# Provision the same 32-byte key for Core and for this controller only.
+services:
+  saltbox-core:
+    volumes:
+      - &core-configuration-keys
+        type: bind
+        source: ./secrets/configuration
+        target: /run/saltbox-configuration
+        read_only: true
+        bind:
+          create_host_path: false
+  saltbox-core-faststream-redis:
+    volumes:
+      - *core-configuration-keys
+  salt-master:
+    volumes:
+      - type: bind
+        source: ./secrets/configuration/salt-master.key
+        target: /etc/salt/saltbox-configuration.key
+        read_only: true
+        bind:
+          create_host_path: false

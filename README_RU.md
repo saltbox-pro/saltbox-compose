@@ -583,3 +583,9 @@ pyenv exec python3 ./bin/make_secrets.py
 
 Salt.Box Compose распространяется под лицензией **Apache License 2.0** – полный
 текст см. в [`LICENSE.txt`](./LICENSE.txt).
+
+## Управление настройками встроенного контроллера
+
+Для контроллера с ID `salt-master` дополнение `compose-configuration.yaml` подключает ключ управления к Salt Master, Core и обработчику уведомлений Core Redis. Используйте совместимые образы. Подготовьте уникальный случайный ключ из 32 байтов в защищённом файле `secrets/configuration/salt-master.key`. Доступ нужен только соответствующим службам. Не включайте ключи в Git или переменные окружения.
+
+Проверьте модель командой `./bin/sb-compose.sh -f compose.yaml -f compose-configuration.yaml --profile salt-master config --quiet`. При развёртывании добавьте этот файл к остальным используемым файлам Compose. Сохраните том `salt_master_saltbox_var`. Проверьте применение на тестовом контроллере и совпадение значений после перезапуска. Без дополнения подключение ключей не требуется. Для внешних контроллеров см. README Bridge.
