@@ -1,27 +1,34 @@
 package core.tasks.run
 
+import data.core.tasks.resource
 import data.utils
 
 default allow := false
 default is_admin := false
-default is_tasks_admin := false
 default can_run_task := false
 default is_action_run := false
 default is_owner := false
 
 # List of conditions for allowing task running
-allow if is_admin
-allow if is_tasks_admin
-allow if can_run_task
-allow if is_owner
 allow if {
-    not is_admin
-    not is_tasks_admin
     utils.base.is_tasks_resource
-    input.action.name == "run"
-    input.resource.path == ["tasks", "bulk_stop"]
+    permitted
+}
 
-    request_ids := input.resource.body.task_ids
+permitted if is_admin
+permitted if resource.is_resource_admin
+permitted if can_run_task
+permitted if is_owner
+permitted if {
+    not is_admin
+    not resource.is_resource_admin
+    resource.is_task_or_policy
+    input.action.name == "run"
+    count(input.resource.path) == 2
+    input.resource.path[1] == "bulk_stop"
+
+    ids_field := {"tasks": "task_ids", "policies": "policy_ids"}[input.resource.path[0]]
+    request_ids := input.resource.body[ids_field]
     is_array(request_ids)
     count(request_ids) > 0
     every task_id in request_ids {
@@ -32,7 +39,7 @@ allow if {
 
     resp := http.send({
         "method": "POST",
-        "url": "http://saltbox-core:8000/tasks/list",
+        "url": sprintf("http://saltbox-core:8000/%s/list", [input.resource.path[0]]),
         "headers": {"Content-Type": "application/json"},
         "body": {"query": {"$or": [{"_id": task_id} | some task_id in task_ids]}},
     })
@@ -46,18 +53,8 @@ allow if {
 
 # Variables
 is_admin := utils.base.is_admin
-is_tasks_admin := utils.base.is_tasks_admin
 
-task_from_api := task if {
-    is_action_run
-    task_id := input.resource.path[1]
-    resp := http.send({
-        "method": "GET",
-        "url": sprintf("http://saltbox-core:8000/tasks/%s", [task_id]),
-    })
-    resp.status_code == 200
-    task := resp.body
-}
+task_from_api := resource.record if is_action_run
 
 can_run_task if has_run_permission(task_from_api)
 
@@ -68,7 +65,7 @@ has_run_permission(task) if {
     utils.conditions.check_user_permissions(
         data.permissions,
         input.resource.service_name,
-        "tasks",
+        resource.permission_name,
         "run",
         input.subject,
         task
@@ -76,7 +73,7 @@ has_run_permission(task) if {
 }
 
 is_action_run if {
-    utils.base.is_tasks_resource
+    resource.is_task_or_policy
     input.action.name == "run"
     count(input.resource.path) == 3
     input.resource.path[2] in ["run", "stop", "restart_failed", "restart_failed_on_minion"]

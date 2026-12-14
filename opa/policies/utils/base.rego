@@ -8,6 +8,7 @@ default is_collections_resource := false
 default is_extra_data_categories_resource := false
 default is_extra_data_items_resource := false
 
+default is_policies_admin := false
 default is_tasks_admin := false
 default is_tasks_resource := false
 
@@ -73,6 +74,10 @@ is_extra_data_items_resource if {
 is_tasks_admin if {
 	some role in input.subject.roles
 	role == "tasks_admin"
+}
+
+is_policies_admin if {
+    "policies_admin" in input.subject.roles
 }
 
 is_tasks_resource if {

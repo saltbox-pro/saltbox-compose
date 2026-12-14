@@ -1,5 +1,6 @@
 package core.tasks.targeting
 
+import data.core.tasks.resource
 import data.utils
 
 default allow := false
@@ -7,13 +8,18 @@ default can_create_task := false
 default can_read_collection := false
 default is_collection_owner := false
 
-allow if is_admin
-allow if is_tasks_admin
 allow if {
+    utils.base.is_tasks_resource
+    permitted
+}
+
+permitted if is_admin
+permitted if resource.is_resource_admin
+permitted if {
     can_create_task
     can_read_collection
 }
-allow if {
+permitted if {
     can_create_task
     is_collection_owner
 }
@@ -21,7 +27,6 @@ allow if {
 
 # Variables
 is_admin := utils.base.is_admin
-is_tasks_admin := utils.base.is_tasks_admin
 
 collection := col if {
     slug := input.resource.body.collection_slug
@@ -76,7 +81,7 @@ can_create_task if {
     utils.conditions.check_user_permissions(
         data.permissions,
         input.resource.service_name,
-        "tasks",
+        resource.permission_name,
         "create",
         input.subject,
         input.resource.body
@@ -84,7 +89,7 @@ can_create_task if {
 }
 
 is_action_targeting if {
-    utils.base.is_tasks_resource
+    resource.is_task_or_policy
     input.action.name == "targeting"
     count(input.resource.path) == 3
     input.resource.path[1] == "targeting"
