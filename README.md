@@ -559,9 +559,3 @@ User `admin`, password from `./secrets/keycloak_admin_password`.
 
 Salt.Box Compose is distributed under the **Apache License 2.0** – see
 [`LICENSE.txt`](./LICENSE.txt) for the full text.
-
-## Built-in controller configuration management
-
-For the controller ID `salt-master`, the optional `compose-configuration.yaml` overlay mounts the control key in Salt Master, Core and the Core Redis subscriber. Use compatible images. Provision a unique random 32-byte binary key at `secrets/configuration/salt-master.key` and restrict access to those services. Keep keys out of Git and environment variables.
-
-Validate with `./bin/sb-compose.sh -f compose.yaml -f compose-configuration.yaml --profile salt-master config --quiet`. Include the overlay alongside the existing Compose files during deployment. Retain the `salt_master_saltbox_var` volume. Test on a separate controller and compare saved and running values after restart. Keys are optional without the overlay. See the Bridge README for external controllers.
