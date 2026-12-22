@@ -157,6 +157,7 @@ services:
       REDIS_PASSWORD_FILE: '/run/secrets/redis_salt_password'
       SALT_MASTER_LOG_LEVEL: '${SALT_MASTER_LOG_LEVEL}'
       SALT_MINION_LOG_LEVEL: '${SALT_MINION_LOG_LEVEL}'
+      SALTBOX_SHARED_STORAGE: '1'
       SALTBOX_BRIDGE_LOG_LEVEL: '${SALTBOX_BRIDGE_LOG_LEVEL:-info}'
     secrets:
       - redis_salt_password
@@ -168,6 +169,7 @@ services:
       - '${SSHFS_STORAGE_PATH}:/srv/sshfs/'
       - 'redis_salt_certs:/etc/redis/certs/:ro'
       - 'salt_master_pki:/etc/salt/pki/'
+      - 'salt_master_config:/etc/salt/master.d/'
       - 'salt_master_saltbox_var:/var/lib/saltbox-bridge/'
     depends_on:
       redis-salt:
@@ -576,6 +578,7 @@ volumes:
   redis_taskiq_certs: {}
   redis_taskiq_data: {}
   salt_master_pki: {}
+  salt_master_config: {}
   salt_master_saltbox_var: {}
   salt_repos: {}
   saltbox_core_var: {}
