@@ -385,6 +385,7 @@ services:
       - 'salt_repos:/mnt/salt/'
       - '${SSHFS_STORAGE_PATH}:/srv/sshfs/'
       - '${LOCAL_CONFIG_BOXES_PATH}:/mnt/config-boxes/'
+      - 'configuration_boxes:/var/lib/configuration_boxes/'
     secrets:
       - rabbitmq_amqp_password
       - redis_taskiq_password
@@ -563,6 +564,7 @@ services:
       - '${SSHFS_MIGRATION_PATH}:/srv/migrator/'
       - 'salt_repos:/srv/master/salt/'
       - '${SALT_MASTER_STORAGE_PATH}:/srv/master/salt_custom/'
+      - 'configuration_boxes:/srv/configuration_boxes/:ro'
       - './sshfs_conf/users.json:/mnt/sshfs_users.json:ro'
       - 'sshfs_host_keys:/etc/openssh-keys/'
 
@@ -582,6 +584,7 @@ volumes:
   salt_master_saltbox_var: {}
   salt_repos: {}
   saltbox_core_var: {}
+  configuration_boxes: {}
   sshfs_host_keys: {}
 
 secrets:
